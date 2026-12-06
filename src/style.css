@@ -498,3 +498,25 @@ footer span {
     font-size: 12px;
   }
 }
+
+/* VOICE TO TEXT RESULT */
+
+.voice-result {
+  min-height: 180px;
+  max-height: 420px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.7;
+  resize: vertical;
+  color: #f4f6ff;
+}
+
+.clear-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 12px;
+}
