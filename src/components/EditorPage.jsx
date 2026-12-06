@@ -25,7 +25,8 @@ export default function EditorPage({
   liveText,
   copyText,
   downloadText,
-  shareText
+  shareText,
+  clearVoiceText
 }) {
   return (
     <main>
@@ -83,6 +84,7 @@ export default function EditorPage({
           copyText={copyText}
           downloadText={downloadText}
           shareText={shareText}
+          clearVoiceText={clearVoiceText}
         />
       )}
     </main>
