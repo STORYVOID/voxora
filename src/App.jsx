@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Header from "./components/Header";
 import HomePage from "./components/HomePage";
-import EditorPage from "./components/EditorPage";
+import EditorPage from "./components/EditorPage.jsx";
 import HistoryPage from "./components/HistoryPage";
 import SettingsPage from "./components/SettingsPage";
 import BottomNav from "./components/BottomNav";
