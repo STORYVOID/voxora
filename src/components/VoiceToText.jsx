@@ -1,5 +1,12 @@
 
-import { Mic, Square, Copy, Download, Share2 } from "lucide-react";
+import {
+  Mic,
+  Square,
+  Copy,
+  Download,
+  Share2,
+  Trash2
+} from "lucide-react";
 
 export default function VoiceToText({
   listening,
@@ -8,7 +15,8 @@ export default function VoiceToText({
   liveText,
   copyText,
   downloadText,
-  shareText
+  shareText,
+  clearVoiceText
 }) {
   return (
     <>
@@ -40,24 +48,38 @@ export default function VoiceToText({
         CONVERTED TEXT
       </label>
 
-      <div className="result-box">
-        {liveText || "Your converted text will appear here..."}
-      </div>
+      <textarea
+        className="text-area voice-result"
+        value={liveText}
+        readOnly
+        rows={8}
+        placeholder="Your converted text will appear here..."
+      />
 
       {liveText && (
-        <div className="mode-grid">
-          <button className="primary-button" onClick={copyText}>
-            <Copy size={17} /> Copy
+        <>
+          <button
+            className="clear-button"
+            onClick={clearVoiceText}
+          >
+            <Trash2 size={17} />
+            Clear Converted Text
           </button>
 
-          <button className="primary-button" onClick={downloadText}>
-            <Download size={17} /> Save
-          </button>
+          <div className="mode-grid">
+            <button className="primary-button" onClick={copyText}>
+              <Copy size={17} /> Copy
+            </button>
 
-          <button className="primary-button" onClick={shareText}>
-            <Share2 size={17} /> Share
-          </button>
-        </div>
+            <button className="primary-button" onClick={downloadText}>
+              <Download size={17} /> Save
+            </button>
+
+            <button className="primary-button" onClick={shareText}>
+              <Share2 size={17} /> Share
+            </button>
+          </div>
+        </>
       )}
     </>
   );
