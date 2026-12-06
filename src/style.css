@@ -1,16 +1,53 @@
 
-/* VOXORA PREMIUM ROYAL INDIGO + ICE BLUE */
+/* =================================
+   VOXORA PREMIUM DESIGN
+   ROYAL INDIGO + ICE BLUE
+================================= */
 
 :root {
+  font-family: Arial, Helvetica, sans-serif;
   color: #f4f6ff;
+  background: #090d19;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
   background: #090d19;
 }
 
 body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  padding-bottom: 82px;
   background: #090d19;
+  color: #f4f6ff;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* MAIN APP */
+
 .app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 22px 20px 110px;
   background:
     radial-gradient(
       ellipse at 50% -15%,
@@ -20,83 +57,221 @@ body {
     );
 }
 
-/* BRAND */
+/* HEADER */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
 
 .brand-icon {
-  background: #202958;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
   color: #75d7ff;
+  background: #202958;
+  border-radius: 11px;
 }
 
 .brand-dot {
   color: #75d7ff;
 }
 
-/* HEADER */
-
 .icon-button,
 .back-button {
-  background: #151d32;
-  border-color: #293958;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
   color: #a9dfff;
+  background: #151d32;
+  border: 1px solid #293958;
+  border-radius: 12px;
 }
 
 /* AD SPACE */
 
 .ad-space {
-  background: #111a2e;
-  border-color: #536ba5;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   color: #91cfff;
+  background: #111a2e;
+  border: 1px dashed #536ba5;
+  border-radius: 17px;
+  font-size: 11px;
+  letter-spacing: 2px;
 }
 
-/* HEADINGS */
+/* HOME HEADING */
+
+.welcome {
+  margin: 43px 0 30px;
+}
 
 .eyebrow {
   color: #8b9cff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+h1 {
+  margin: 13px 0;
+  color: #f4f6ff;
+  font-size: 35px;
+  line-height: 1.17;
+  font-weight: 750;
+  letter-spacing: -1.2px;
 }
 
 h1 span {
   color: #75d7ff;
 }
 
-/* HOME CARDS */
+.welcome p,
+.page-heading p {
+  color: #b7c2df;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* MODE CARDS */
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
 
 .mode-card {
+  position: relative;
+  min-width: 0;
+  min-height: 155px;
+  padding: 19px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  color: #ffffff !important;
   background: linear-gradient(
     145deg,
     #202b58,
     #121b30
   );
-  border-color: #40528d;
+  border: 1px solid #40528d;
+  border-radius: 18px;
+  transition: transform .2s;
+}
+
+.mode-card:active {
+  transform: scale(.97);
+}
+
+.mode-card strong {
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mode-card small {
+  color: #b7c7e8 !important;
+  font-size: 11px;
 }
 
 .mode-icon {
+  display: grid;
+  place-items: center;
+  padding: 11px;
   color: #75d7ff;
   background: #263b65;
+  border-radius: 13px;
 }
 
 .mode-arrow {
+  position: absolute;
+  right: 14px;
+  bottom: 17px;
   color: #75d7ff;
 }
 
-/* HISTORY BUTTON */
+/* RECENT ACTIVITY */
 
 .history-link {
+  width: 100%;
+  margin-top: 32px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-align: left;
   background: #121b30;
-  border-color: #293958;
-  color: #e2eaff;
+  border: 1px solid #293958;
+  border-radius: 14px;
 }
 
 .history-link span {
+  margin-left: auto;
   color: #75d7ff;
+  font-size: 12px;
 }
 
-/* INPUTS */
+.tagline,
+footer {
+  text-align: center;
+  color: #8293bd;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 38px;
+}
+
+/* EDITOR */
+
+.back-button {
+  margin-bottom: 25px;
+}
+
+.page-heading {
+  margin-bottom: 27px;
+}
+
+.field-label {
+  display: block;
+  margin: 21px 0 10px;
+  color: #a9c4ef;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
 
 .language-select,
 .text-area,
 .result-box {
+  width: 100%;
+  padding: 15px;
+  color: #f4f6ff;
   background: #111a2b;
-  border-color: #34466d;
+  border: 1px solid #34466d;
+  border-radius: 13px;
+  outline: none;
 }
 
 .language-select:focus,
@@ -105,30 +280,90 @@ h1 span {
 }
 
 .language-select option {
+  color: #ffffff;
   background: #111a2b;
+}
+
+.text-area {
+  min-height: 190px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.text-area::placeholder {
+  color: #8290ae;
+}
+
+/* VOICE SELECTOR */
+
+.voice-gender {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.voice-gender button {
+  padding: 12px 8px;
+  color: #b7c7e8;
+  background: #111a2b;
+  border: 1px solid #34466d;
+  border-radius: 11px;
+  font-size: 12px;
+}
+
+.voice-gender button.active {
+  color: #a9e5ff;
+  background: #263b65;
+  border-color: #75d7ff;
 }
 
 /* PRIMARY BUTTON */
 
 .primary-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 20px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #ffffff !important;
   background: linear-gradient(
     110deg,
     #454bd5,
     #388bdc
   );
+  border: 0;
+  border-radius: 13px;
+  font-weight: 700;
+  letter-spacing: .3px;
   box-shadow: 0 7px 25px #454bd544;
 }
 
 /* MICROPHONE */
 
 .mic-panel {
+  margin: 22px 0;
+  padding: 27px 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   background: #111a2b;
-  border-color: #34466d;
+  border: 1px solid #34466d;
+  border-radius: 18px;
 }
 
 .mic-orb {
-  background: #253b68;
+  width: 83px;
+  height: 83px;
+  margin-bottom: 17px;
+  display: grid;
+  place-items: center;
   color: #75d7ff;
+  background: #253b68;
+  border-radius: 50%;
 }
 
 .mic-orb.active {
@@ -136,26 +371,27 @@ h1 span {
   box-shadow: 0 0 0 12px #75d7ff22;
 }
 
-/* VOICE SELECTOR */
-
-.voice-gender button {
-  background: #111a2b;
-  border-color: #34466d;
-  color: #b7c7e8;
+.mic-panel strong {
+  color: #ffffff;
+  font-size: 16px;
 }
 
-.voice-gender button.active {
-  background: #263b65;
-  border-color: #75d7ff;
-  color: #a9e5ff;
+.mic-panel small {
+  margin-top: 8px;
+  color: #a9bad9;
+  font-size: 12px;
 }
 
-/* HISTORY AND SETTINGS */
+/* HISTORY */
 
 .history-item,
 .settings-card {
+  margin-bottom: 12px;
+  padding: 17px;
+  color: #f4f6ff;
   background: #111a2b;
-  border-color: #34466d;
+  border: 1px solid #34466d;
+  border-radius: 14px;
 }
 
 .history-item small,
@@ -163,143 +399,102 @@ h1 span {
   color: #8bafff;
 }
 
-.clear-button {
-  background: #201a2a;
-  border-color: #60435f;
-  color: #ffb7d6;
+.history-item p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-/* BOTTOM NAV */
+.history-item button {
+  width: fit-content;
+}
+
+.empty-state {
+  padding: 55px 15px;
+  color: #a5b5d8;
+  text-align: center;
+}
+
+.clear-button {
+  width: 100%;
+  padding: 13px;
+  color: #ffb7d6;
+  background: #201a2a;
+  border: 1px solid #60435f;
+  border-radius: 12px;
+}
+
+.settings-note {
+  color: #a9bad9;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* BOTTOM NAVIGATION */
 
 .bottom-nav {
+  position: fixed;
+  z-index: 100;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  min-height: 72px;
+  padding: 9px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
   background: #101629;
-  border-top-color: #34466d;
+  border-top: 1px solid #34466d;
+}
+
+.bottom-nav button {
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #aab8d8;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 11px;
 }
 
 .bottom-nav button.active {
-  color: #75d7ff;
+  color: #75d7ff !important;
+}
+
+.bottom-nav button span {
+  font-size: 11px;
 }
 
 /* FOOTER */
 
-.tagline,
 footer {
-  color: #8293bd;
+  margin-top: 45px;
+  padding-bottom: 12px;
 }
 
 footer span {
   color: #75d7ff;
-    }
-
-/* VOXORA PREMIUM TYPOGRAPHY */
-
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
-body,
-button,
-textarea,
-select {
-  font-family: 'DM Sans', sans-serif;
 }
 
-h1,
-h2,
-h3,
-.brand,
-.mode-card strong {
-  font-family: 'Space Grotesk', sans-serif;
-}
+/* SMALL PHONES */
 
-h1 {
-  font-weight: 700;
-  letter-spacing: -1.5px;
-}
+@media (max-width: 360px) {
+  .app-shell {
+    padding: 17px 14px 105px;
+  }
 
-.eyebrow {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  letter-spacing: 2.5px;
-}
+  h1 {
+    font-size: 30px;
+  }
 
-.brand {
-  font-weight: 700;
-  letter-spacing: 2.5px;
-}
+  .mode-card {
+    padding: 14px 10px;
+  }
 
-.mode-card strong {
-  font-weight: 600;
-  letter-spacing: 0.2px;
-}
-
-.primary-button {
-  font-weight: 700;
-  letter-spacing: 0.4px;
-}
-
-.field-label {
-  font-family: 'Space Grotesk', sans-serif;
-  letter-spacing: 1.8px;
-  font-weight: 700;
-}
-
-/* VOXORA DESIGN FIX */
-
-body,
-button,
-textarea,
-select {
-  font-family: 'DM Sans', sans-serif !important;
-}
-
-h1, h2, h3,
-.brand,
-.mode-card strong {
-  font-family: 'DM Sans', sans-serif !important;
-}
-
-.mode-card {
-  color: #ffffff !important;
-}
-
-.mode-card strong {
-  color: #ffffff !important;
-}
-
-.mode-card small {
-  color: #b7c7e8 !important;
-}
-
-.mode-card button {
-  color: #ffffff;
-}
-
-.bottom-nav button {
-  background: transparent !important;
-  border: 0 !important;
-  color: #aab8d8 !important;
-}
-
-.bottom-nav button.active {
-  color: #75d7ff !important;
-}
-
-.history-link {
-  color: #ffffff !important;
-}
-
-.history-link span {
-  color: #75d7ff !important;
-}
-
-.primary-button {
-  color: #ffffff !important;
-}
-
-.icon-button {
-  background: #151d32 !important;
-  color: #75d7ff !important;
-}
-
-footer {
-  color: #8293bd;
+  .mode-card strong {
+    font-size: 12px;
+  }
 }
