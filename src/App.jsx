@@ -1,175 +1,127 @@
-import React, { useState, useEffect, useRef } from "react";
-import {
-  Home, Mic, Volume2, History, Settings,
-  Copy, Download, Share2, Play, Pause,
-  Square, ArrowLeft, Trash2, Languages,
-  User, ChevronDown, RotateCcw
-} from "lucide-react";
 
-import "./style.css";
+import { useState, useEffect } from "react";
+import Header from "./components/Header";
+import HomePage from "./components/HomePage";
+import EditorPage from "./components/EditorPage";
+import HistoryPage from "./components/HistoryPage";
+import SettingsPage from "./components/SettingsPage";
+import BottomNav from "./components/BottomNav";
 
 export default function App() {
   const [page, setPage] = useState("home");
   const [mode, setMode] = useState("tts");
+
   const [text, setText] = useState("");
-  const [voices, setVoices] = useState([]);
-  const [gender, setGender] = useState("female");
+  const [result, setResult] = useState("");
+
   const [language, setLanguage] = useState("hi-IN");
-  const [selectedVoice, setSelectedVoice] = useState("");
-  const [speed, setSpeed] = useState(1);
-  const [pitch, setPitch] = useState(1);
-  const [playing, setPlaying] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [voices, setVoices] = useState([]);
+  const [voice, setVoice] = useState(null);
+  const [gender, setGender] = useState("all");
+
+  const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+
   const [history, setHistory] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("voxora_history")) || [];
+      return JSON.parse(
+        localStorage.getItem("voxora_history") || "[]"
+      );
     } catch {
       return [];
     }
   });
 
-  const [result, setResult] = useState("");
-  const recognitionRef = useRef(null);
-  const transcriptRef = useRef("");
-
-  const languages = [
-    { name: "Hindi", code: "hi-IN" },
-    { name: "English (India)", code: "en-IN" },
-    { name: "English (US)", code: "en-US" }
-  ];
-
   useEffect(() => {
     const loadVoices = () => {
-      setVoices(window.speechSynthesis.getVoices());
+      setVoices(window.speechSynthesis?.getVoices() || []);
     };
 
     loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
     return () => {
-      window.speechSynthesis.cancel();
+      if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = null;
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("voxora_history", JSON.stringify(history));
+    localStorage.setItem(
+      "voxora_history",
+      JSON.stringify(history)
+    );
   }, [history]);
-    const getGender = (voice) => {
-    const name = voice.name.toLowerCase();
 
-    const femaleNames = [
-      "female", "woman", "zira", "samantha",
-      "swara", "veena", "heera", "karen",
-      "susan", "google hindi female"
-    ];
+  const saveHistory = (value, type) => {
+    if (!value.trim()) return;
 
-    const maleNames = [
-      "male", "man", "david", "mark",
-      "madhur", "ravi", "daniel",
-      "google hindi male"
-    ];
-
-    if (femaleNames.some((n) => name.includes(n))) {
-      return "female";
-    }
-
-    if (maleNames.some((n) => name.includes(n))) {
-      return "male";
-    }
-
-    return "unknown";
+    setHistory((old) => [
+      {
+        id: Date.now(),
+        text: value.trim(),
+        type,
+        date: new Date().toLocaleString()
+      },
+      ...old
+    ]);
   };
 
-  const availableVoices = voices.filter((voice) => {
-    return voice.lang.toLowerCase().startsWith(
-      language.slice(0, 2).toLowerCase()
-    );
-  });
-
-  const genderVoices = availableVoices.filter(
-    (voice) => getGender(voice) === gender
-  );
-
-  const displayedVoices =
-    genderVoices.length > 0 ? genderVoices : availableVoices;
-
-  useEffect(() => {
-    if (displayedVoices.length > 0) {
-      const exists = displayedVoices.some(
-        (voice) => voice.name === selectedVoice
-      );
-
-      if (!exists) {
-        setSelectedVoice(displayedVoices[0].name);
-      }
-    } else {
-      setSelectedVoice("");
-    }
-  }, [language, gender, voices]);
-
-  const speakText = () => {
+  const speak = () => {
     if (!text.trim()) {
       alert("Please enter some text first.");
+      return;
+    }
+
+    if (!window.speechSynthesis) {
+      alert("Speech is not supported on this device.");
       return;
     }
 
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    const voice = voices.find(
-      (item) => item.name === selectedVoice
-    );
-
-    if (voice) utterance.voice = voice;
-
     utterance.lang = language;
-    utterance.rate = speed;
-    utterance.pitch = pitch;
+    utterance.rate = 1;
 
-    utterance.onstart = () => {
-      setPlaying(true);
-      setPaused(false);
-    };
+    const selectedVoice = voice !== null
+      ? voices[voice]
+      : null;
 
-    utterance.onend = () => {
-      setPlaying(false);
-      setPaused(false);
-    };
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
 
-    utterance.onerror = () => {
-      setPlaying(false);
-      setPaused(false);
-    };
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
 
     window.speechSynthesis.speak(utterance);
+    saveHistory(text, "tts");
   };
 
-  const pauseSpeech = () => {
-    window.speechSynthesis.pause();
-    setPaused(true);
+  const stopSpeaking = () => {
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
   };
 
-  const resumeSpeech = () => {
-    window.speechSynthesis.resume();
-    setPaused(false);
-  };
-
-  const stopSpeech = () => {
-    window.speechSynthesis.cancel();
-    setPlaying(false);
-    setPaused(false);
-  };
-    const startListening = () => {
+  const startListening = () => {
     const SpeechRecognition =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser.");
+      alert("Speech recognition is not supported. Try Chrome.");
       return;
     }
 
     const recognition = new SpeechRecognition();
+
     recognition.lang = language;
     recognition.continuous = true;
     recognition.interimResults = true;
@@ -178,7 +130,11 @@ export default function App() {
       let finalText = "";
       let interimText = "";
 
-      for (let i = 0; i < event.results.length; i++) {
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
         const transcript = event.results[i][0].transcript;
 
         if (event.results[i].isFinal) {
@@ -188,63 +144,93 @@ export default function App() {
         }
       }
 
-      transcriptRef.current = finalText;
-      setResult(finalText + interimText);
+      setResult((old) => {
+        const previous = old.split("|LIVE|")[0];
+        return previous + finalText + "|LIVE|" + interimText;
+      });
     };
 
     recognition.onerror = () => {
-      setMode("tts");
+      setListening(false);
     };
 
     recognition.onend = () => {
-      setMode("tts");
+      setListening(false);
     };
 
-    recognitionRef.current = recognition;
-    recognition.start();
-    setMode("listening");
+    window.voxoraRecognition = recognition;
+
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
   };
 
   const stopListening = () => {
-    recognitionRef.current?.stop();
-    setMode("tts");
+    window.voxoraRecognition?.stop();
+    setListening(false);
+
+    const clean = result
+      .replace("|LIVE|", " ")
+      .trim();
+
+    setResult(clean);
+    saveHistory(clean, "stt");
   };
 
-  const copyText = async (value) => {
+  const liveText = result
+    .replace("|LIVE|", " ")
+    .trim();
+
+  const copyText = async () => {
+    if (!liveText) return;
+
     try {
-      await navigator.clipboard.writeText(value);
-      alert("Copied successfully!");
+      await navigator.clipboard.writeText(liveText);
+      alert("Text copied!");
     } catch {
-      alert("Copy failed. Please try again.");
+      alert("Unable to copy text.");
     }
   };
 
-  const saveHistory = () => {
-    if (!text.trim()) return;
+  const downloadText = () => {
+    if (!liveText) return;
 
-    const item = {
-      id: Date.now(),
-      text,
-      date: new Date().toLocaleString(),
-      language
-    };
+    const file = new Blob([liveText], {
+      type: "text/plain;charset=utf-8"
+    });
 
-    setHistory((old) => [item, ...old]);
-    alert("Saved to history!");
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "voxora-text.txt";
+    link.click();
+
+    URL.revokeObjectURL(url);
   };
 
   const shareText = async () => {
-    if (!text.trim()) return;
+    if (!liveText) return;
 
     if (navigator.share) {
-      await navigator.share({ text });
+      try {
+        await navigator.share({ text: liveText });
+      } catch {}
     } else {
-      copyText(text);
+      copyText();
     }
   };
 
-  const deleteHistory = (id) => {
-    setHistory((old) => old.filter((item) => item.id !== id));
+  const copyHistory = async (value) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      alert("Copied!");
+    } catch {
+      alert("Unable to copy.");
+    }
   };
 
   const clearHistory = () => {
@@ -253,236 +239,64 @@ export default function App() {
     }
   };
 
-  const goHome = () => {
-    stopSpeech();
-    setPage("home");
-  };
-    return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <Volume2 size={25} />
-          <span>VOXORA</span>
-        </div>
-        <button onClick={() => setPage("settings")}>
-          <Settings />
-        </button>
-      </header>
+  return (
+    <div className="app-shell">
+      <Header onSettings={() => setPage("settings")} />
 
       {page === "home" && (
-        <main className="main-content">
-          <h1>Your Voice Studio</h1>
-          <p>Turn your words into voice.</p>
-
-          <div className="mode-cards">
-            <button onClick={() => {
-              setPage("editor");
-              setMode("tts");
-            }}>
-              <Volume2 size={30} />
-              <h2>Text to Voice</h2>
-              <p>Convert text into speech</p>
-            </button>
-
-            <button onClick={() => {
-              setPage("editor");
-              setMode("stt");
-            }}>
-              <Mic size={30} />
-              <h2>Voice to Text</h2>
-              <p>Convert speech into text</p>
-            </button>
-          </div>
-
-          <button className="secondary-btn"
-            onClick={() => setPage("history")}>
-            <History size={19} /> My History
-          </button>
-        </main>
+        <HomePage
+          setPage={setPage}
+          setMode={setMode}
+        />
       )}
 
       {page === "editor" && (
-        <main className="main-content">
-          <button className="back-btn" onClick={goHome}>
-            <ArrowLeft /> Back
-          </button>
-
-          <div className="tab-switch">
-            <button onClick={() => setMode("tts")}>
-              Text to Voice
-            </button>
-            <button onClick={() => setMode("stt")}>
-              Voice to Text
-            </button>
-          </div>
-
-          {mode === "tts" && (
-            <>
-              <h2>Create Your Voice</h2>
-
-              <textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Write something here..."
-              />
-
-              <label>Language</label>
-              <select value={language}
-                onChange={(e) => setLanguage(e.target.value)}>
-                {languages.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-
-              <label>Voice Gender</label>
-              <div className="gender-buttons">
-                <button
-                  className={gender === "male" ? "active" : ""}
-                  onClick={() => setGender("male")}>
-                  Male
-                </button>
-                <button
-                  className={gender === "female" ? "active" : ""}
-                  onClick={() => setGender("female")}>
-                  Female
-                </button>
-              </div>
-
-              <label>Select Voice</label>
-              <select value={selectedVoice}
-                onChange={(e) => setSelectedVoice(e.target.value)}>
-                {displayedVoices.map((voice) => (
-                  <option key={voice.name} value={voice.name}>
-                    {voice.name}
-                  </option>
-                ))}
-              </select>
-
-              <label>Speed: {speed.toFixed(1)}x</label>
-              <input type="range" min="0.5" max="2"
-                step="0.1" value={speed}
-                onChange={(e) => setSpeed(Number(e.target.value))} />
-
-              <label>Pitch: {pitch.toFixed(1)}</label>
-              <input type="range" min="0.5" max="2"
-                step="0.1" value={pitch}
-                onChange={(e) => setPitch(Number(e.target.value))} />
-
-              <div className="action-buttons">
-                <button onClick={speakText}>
-                  <Play /> Play
-                </button>
-                <button onClick={paused ? resumeSpeech : pauseSpeech}
-                  disabled={!playing}>
-                  {paused ? <Play /> : <Pause />}
-                  {paused ? "Resume" : "Pause"}
-                </button>
-                <button onClick={stopSpeech}>
-                  <Square /> Stop
-                </button>
-              </div>
-
-              <div className="utility-buttons">
-                <button onClick={saveHistory}>Save</button>
-                <button onClick={() => copyText(text)}>Copy</button>
-                <button onClick={shareText}>Share</button>
-              </div>
-            </>
-          )}
-
-          {(mode === "stt" || mode === "listening") && (
-            <>
-              <h2>Voice to Text</h2>
-
-              <select value={language}
-                onChange={(e) => setLanguage(e.target.value)}>
-                {languages.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-
-              <div className="result-box">
-                {result || "Your speech will appear here..."}
-              </div>
-
-              <div className="action-buttons">
-                <button onClick={startListening}>
-                  <Mic /> Start Recording
-                </button>
-                <button onClick={stopListening}>
-                  <Square /> Stop
-                </button>
-              </div>
-
-              <div className="utility-buttons">
-                <button onClick={() => copyText(result)}>Copy</button>
-                <button onClick={() => setText(result)}>Use Text</button>
-              </div>
-            </>
-          )}
-        </main>
+        <EditorPage
+          mode={mode}
+          setPage={setPage}
+          text={text}
+          setText={setText}
+          language={language}
+          setLanguage={setLanguage}
+          voices={voices}
+          gender={gender}
+          setGender={setGender}
+          voice={voice}
+          setVoice={setVoice}
+          speaking={speaking}
+          speak={speak}
+          stopSpeaking={stopSpeaking}
+          listening={listening}
+          startListening={startListening}
+          stopListening={stopListening}
+          liveText={liveText}
+          copyText={copyText}
+          downloadText={downloadText}
+          shareText={shareText}
+        />
       )}
 
       {page === "history" && (
-        <main className="main-content">
-          <button className="back-btn" onClick={goHome}>
-            <ArrowLeft /> Back
-          </button>
-
-          <h2>My History</h2>
-
-          <button className="secondary-btn"
-            onClick={clearHistory}>
-            <Trash2 /> Clear History
-          </button>
-
-          {history.length === 0 && <p>No history yet.</p>}
-
-          {history.map((item) => (
-            <div className="history-item" key={item.id}>
-              <p>{item.text}</p>
-              <small>{item.date}</small>
-              <button onClick={() => copyText(item.text)}>
-                <Copy size={17} />
-              </button>
-              <button onClick={() => deleteHistory(item.id)}>
-                <Trash2 size={17} />
-              </button>
-            </div>
-          ))}
-        </main>
+        <HistoryPage
+          history={history}
+          setPage={setPage}
+          copyHistory={copyHistory}
+          clearHistory={clearHistory}
+        />
       )}
 
       {page === "settings" && (
-        <main className="main-content">
-          <button className="back-btn" onClick={goHome}>
-            <ArrowLeft /> Back
-          </button>
-
-          <h2>Settings</h2>
-          <p>VOXORA Voice Studio</p>
-          <p>Version 2.0</p>
-        </main>
+        <SettingsPage setPage={setPage} />
       )}
 
-      <footer className="bottom-nav">
-        <button onClick={goHome}>
-          <Home />
-          <span>Home</span>
-        </button>
-        <button onClick={() => setPage("history")}>
-          <History />
-          <span>History</span>
-        </button>
-        <button onClick={() => setPage("settings")}>
-          <Settings />
-          <span>Settings</span>
-        </button>
+      <BottomNav
+        page={page}
+        setPage={setPage}
+      />
+
+      <footer>
+        MADE WITH <span>♥</span> FOR YOUR VOICE
       </footer>
     </div>
   );
-                                           }
+}
