@@ -89,9 +89,8 @@ export default function App() {
     utterance.lang = language;
     utterance.rate = 1;
 
-    const selectedVoice = voice !== null
-      ? voices[voice]
-      : null;
+    const selectedVoice =
+      voice !== null ? voices[voice] : null;
 
     if (selectedVoice) {
       utterance.voice = selectedVoice;
@@ -178,6 +177,13 @@ export default function App() {
 
     setResult(clean);
     saveHistory(clean, "stt");
+  };
+
+  const clearVoiceText = () => {
+    window.voxoraRecognition?.stop();
+    window.voxoraRecognition = null;
+    setListening(false);
+    setResult("");
   };
 
   const liveText = result
@@ -273,6 +279,7 @@ export default function App() {
           copyText={copyText}
           downloadText={downloadText}
           shareText={shareText}
+          clearVoiceText={clearVoiceText}
         />
       )}
 
@@ -299,4 +306,4 @@ export default function App() {
       </footer>
     </div>
   );
-}
+      }
