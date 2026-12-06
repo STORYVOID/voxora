@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+
 import Header from "./components/Header";
 import HomePage from "./components/HomePage";
 import EditorPage from "./components/EditorPage.jsx";
@@ -34,13 +35,16 @@ export default function App() {
 
   useEffect(() => {
     const loadVoices = () => {
-      setVoices(window.speechSynthesis?.getVoices() || []);
+      setVoices(
+        window.speechSynthesis?.getVoices() || []
+      );
     };
 
     loadVoices();
 
     if (window.speechSynthesis) {
-      window.speechSynthesis.onvoiceschanged = loadVoices;
+      window.speechSynthesis.onvoiceschanged =
+        loadVoices;
     }
 
     return () => {
@@ -79,13 +83,15 @@ export default function App() {
     }
 
     if (!window.speechSynthesis) {
-      alert("Speech is not supported on this device.");
+      alert("Speech is not supported.");
       return;
     }
 
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance =
+      new SpeechSynthesisUtterance(text);
+
     utterance.lang = language;
     utterance.rate = 1;
 
@@ -101,6 +107,7 @@ export default function App() {
     utterance.onerror = () => setSpeaking(false);
 
     window.speechSynthesis.speak(utterance);
+
     saveHistory(text, "tts");
   };
 
@@ -109,21 +116,43 @@ export default function App() {
     setSpeaking(false);
   };
 
+  const getRecognitionLanguage = () => {
+    const supportedLanguages = [
+      "hi-IN",
+      "en-IN",
+      "en-US",
+      "en-GB"
+    ];
+
+    return supportedLanguages.includes(language)
+      ? language
+      : "hi-IN";
+  };
+
   const startListening = () => {
     const SpeechRecognition =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported. Try Chrome.");
+      alert(
+        "Speech recognition is not supported. Please use Chrome."
+      );
       return;
+    }
+
+    if (window.voxoraRecognition) {
+      try {
+        window.voxoraRecognition.stop();
+      } catch {}
     }
 
     const recognition = new SpeechRecognition();
 
-    recognition.lang = language;
+    recognition.lang = getRecognitionLanguage();
     recognition.continuous = true;
     recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
       let finalText = "";
@@ -134,7 +163,8 @@ export default function App() {
         i < event.results.length;
         i++
       ) {
-        const transcript = event.results[i][0].transcript;
+        const transcript =
+          event.results[i][0].transcript;
 
         if (event.results[i].isFinal) {
           finalText += transcript + " ";
@@ -145,16 +175,41 @@ export default function App() {
 
       setResult((old) => {
         const previous = old.split("|LIVE|")[0];
-        return previous + finalText + "|LIVE|" + interimText;
+
+        return (
+          previous +
+          finalText +
+          "|LIVE|" +
+          interimText
+        );
       });
     };
 
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
+      console.error(
+        "Speech recognition error:",
+        event.error
+      );
+
       setListening(false);
+
+      if (event.error === "not-allowed") {
+        alert("Please allow microphone permission.");
+      }
+
+      if (event.error === "language-not-supported") {
+        alert(
+          "Selected language is not supported by your browser."
+        );
+      }
     };
 
     recognition.onend = () => {
       setListening(false);
+
+      setResult((old) =>
+        old.replace("|LIVE|", " ")
+      );
     };
 
     window.voxoraRecognition = recognition;
@@ -162,33 +217,51 @@ export default function App() {
     try {
       recognition.start();
       setListening(true);
-    } catch {
+    } catch (error) {
+      console.error(error);
       setListening(false);
+      alert("Unable to start microphone. Try again.");
     }
   };
 
   const stopListening = () => {
-    window.voxoraRecognition?.stop();
+    if (window.voxoraRecognition) {
+      try {
+        window.voxoraRecognition.stop();
+      } catch {}
+    }
+
     setListening(false);
 
-    const clean = result
-      .replace("|LIVE|", " ")
-      .trim();
+    setResult((old) => {
+      const clean = old
+        .replace("|LIVE|", " ")
+        .trim();
 
-    setResult(clean);
-    saveHistory(clean, "stt");
-  };
+      if (clean) {
+        saveHistory(clean, "stt");
+      }
 
-  const clearVoiceText = () => {
-    window.voxoraRecognition?.stop();
-    window.voxoraRecognition = null;
-    setListening(false);
-    setResult("");
+      return clean;
+    });
   };
 
   const liveText = result
     .replace("|LIVE|", " ")
     .trim();
+
+  const clearVoiceText = () => {
+    if (window.voxoraRecognition) {
+      try {
+        window.voxoraRecognition.stop();
+      } catch {}
+    }
+
+    window.voxoraRecognition = null;
+
+    setListening(false);
+    setResult("");
+  };
 
   const copyText = async () => {
     if (!liveText) return;
@@ -223,7 +296,9 @@ export default function App() {
 
     if (navigator.share) {
       try {
-        await navigator.share({ text: liveText });
+        await navigator.share({
+          text: liveText
+        });
       } catch {}
     } else {
       copyText();
@@ -247,7 +322,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Header onSettings={() => setPage("settings")} />
+      <Header
+        onSettings={() => setPage("settings")}
+      />
 
       {page === "home" && (
         <HomePage
@@ -306,4 +383,5 @@ export default function App() {
       </footer>
     </div>
   );
-      }
+    }
+        
