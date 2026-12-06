@@ -1,0 +1,10 @@
+
+fastapi
+uvicorn[standard]
+torch
+transformers
+accelerate
+soundfile
+sentencepiece
+protobuf
+numpy
