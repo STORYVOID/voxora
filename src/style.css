@@ -241,3 +241,65 @@ h1 {
   letter-spacing: 1.8px;
   font-weight: 700;
 }
+
+/* VOXORA DESIGN FIX */
+
+body,
+button,
+textarea,
+select {
+  font-family: 'DM Sans', sans-serif !important;
+}
+
+h1, h2, h3,
+.brand,
+.mode-card strong {
+  font-family: 'DM Sans', sans-serif !important;
+}
+
+.mode-card {
+  color: #ffffff !important;
+}
+
+.mode-card strong {
+  color: #ffffff !important;
+}
+
+.mode-card small {
+  color: #b7c7e8 !important;
+}
+
+.mode-card button {
+  color: #ffffff;
+}
+
+.bottom-nav button {
+  background: transparent !important;
+  border: 0 !important;
+  color: #aab8d8 !important;
+}
+
+.bottom-nav button.active {
+  color: #75d7ff !important;
+}
+
+.history-link {
+  color: #ffffff !important;
+}
+
+.history-link span {
+  color: #75d7ff !important;
+}
+
+.primary-button {
+  color: #ffffff !important;
+}
+
+.icon-button {
+  background: #151d32 !important;
+  color: #75d7ff !important;
+}
+
+footer {
+  color: #8293bd;
+}
